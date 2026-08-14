@@ -1,0 +1,7 @@
+#!/system/bin/sh
+set -eu
+SELF=$(CDPATH= cd -- "$(dirname -- "$(readlink -f -- "$0")")" && pwd)
+ROOT=$(CDPATH= cd -- "$SELF/.." && pwd)
+export PYTHONHOME="$ROOT/python"
+unset PYTHONPATH
+exec "$ROOT/python/bin/python3.13" "$@"
