@@ -1,0 +1,33 @@
+name: Audit aarch64-Termux build-tools
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Audit AOSP-shaped Python layout
+        run: |
+          set -eux
+          test -L path/aarch64-termux/python3
+          test -x aarch64-termux/bin/python3
+          test -x aarch64-termux/python/bin/python3.13
+          test -f aarch64-termux/python/lib/python3.13/os.py
+          test -f aarch64-termux/python/lib/python3.13/subprocess.py
+          test -d aarch64-termux/python/lib/python3.13/lib-dynload
+          ! find aarch64-termux/python/lib/python3.13/lib-dynload \
+            -type f -name '*.so' -print -quit | grep -q .
+          ! test -e aarch64-termux/python/lib/libpython3.13.a
+          file aarch64-termux/python/bin/python3.13
+          readelf -h aarch64-termux/python/bin/python3.13 | \
+            grep -E 'Class:|Machine:'
+          readelf -l aarch64-termux/python/bin/python3.13 | grep interpreter
+          ! readelf -d aarch64-termux/python/bin/python3.13 | grep -q 'libpython'
